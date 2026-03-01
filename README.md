@@ -1,9 +1,11 @@
 # Ultimate AI Agent 项目文档
 
 ## 🎬 基于PyTorch的RAG(Milvus)+LLM AI智能客服演示
-<video width="800" controls="controls">
-  <source src="https://github.com/user-attachments/assets/a1afbf55-ea97-4e7e-a650-1fc0cb09106b" type="video/mp4">
-</video>
+<!-- 点击图片跳转到视频播放页 -->
+[![AI智能客服演示封面](https://via.placeholder.com/800x450?text=AI智能客服演示)](https://github.com/user-attachments/assets/a1afbf55-ea97-4e7e-a650-1fc0cb09106b)
+*点击上方图片查看完整演示视频*
+
+## 📋 项目概述
 
 ## 📋 项目概述
 
