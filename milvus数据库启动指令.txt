@@ -1,0 +1,20 @@
+————————vmware 虚拟机名字centos7Docker【root root 1234567】———————
+systemctl stop NetworkManager
+systemctl disable NetworkManager
+systemctl restart network
+————————xshell————————
+./start.sh
+systemctl stop firewalld
+systemctl disable firewalld
+setenforce 0
+firewall-cmd --permanent --add-port=19530/tcp
+firewall-cmd --reload
+iptables -F
+iptables -X
+iptables -P INPUT ACCEPT
+iptables -P OUTPUT ACCEPT
+iptables -P FORWARD ACCEPT
+systemctl restart docker
+cd /root/milvus-deploy
+docker-compose down
+docker-compose up -d

@@ -1,0 +1,186 @@
+ultimate_ai_agent/
+│
+├════════════════【① 系统入口层】════════════════⭐ 作用：整个系统的大门
+│
+├ app.py
+│   ⭐ 系统启动入口
+│   ⭐ 接收用户请求（HTTP / CLI / UI）
+│   ⭐ 调用 EnterpriseAgentManager.ask()
+│
+├ config.py
+│   ⭐ 全局配置中心
+│   ⭐ 模型路径
+│   ⭐ RAG参数
+│   ⭐ Token预算参数
+│
+│
+├════════════════【② 向量库构建工具（离线数据层）】════════════════⭐ 作用：把企业文档 → 变成向量知识库
+│
+├ scripts/
+│   ├ build_vector_db.py
+│   │   ⭐ 文档 → 切分 → Embedding → 写入向量库
+│   │
+│   └ build_vector_store.py
+│       ⭐ 初始化 FAISS / 本地向量库结构。比喻：搭建图书馆书架
+│
+│   ⚠ 注意：
+│   这些属于“离线数据准备阶段”，不是运行时主链路
+│
+│
+├════════════════【③ Agent 总调度核心（大脑）】════════════════⭐ 作用：系统总调度中心（CEO + 调度系统）
+
+│
+├ agent/
+│
+│ ├ core/
+│ │
+│ │ ├ enterprise_agent_manager.py
+│ │ │   ⭐⭐⭐⭐⭐ 全系统总控制器
+│ │ │
+│ │ │   负责：
+│ │ │   → 调 Memory
+│ │ │   → 调 RAG
+│ │ │   → 调 Prompt工程
+│ │ │   → 调 Planning
+│ │ │   → 调 Tool
+│ │ │   → 调 LLM执行器
+│ │ │   → 调 Safety
+│ │ │
+│ │
+│ │ └ llm_executor.py
+│ │     ⭐ LLM 安全稳定执行壳。比喻：给模型套一层“保险装甲”
+│ │     ⭐ Retry / Timeout / 未来Token统计
+│
+│
+├════════════════【④ LLM 推理策略层】════════════════
+│
+│ ├ llm/
+│ │
+│ │ ├ local_llm_agent.py
+│ │ │   ⭐ 本地模型调用封装（Qwen）。比喻：真正干活的员工
+│ │
+│ │ ├ token/
+│ │ │ └ token_budget_manager.py
+│ │ │   ⭐ Token预算控制
+│ │ │   ⭐ 成本控制核心模块
+│ │
+│ │ ├ prompt/
+│ │ │ └ enterprise_prompt_builder.py
+│ │ │   ⭐ Prompt工程核心，构造最终给 LLM 的输入。比喻：写任务说明书给员工
+│ │
+│ │ ├ fewshot/
+│ │ │ └ fewshot_manager.py
+│ │ │   ⭐ Few-shot示例管理，提供示例答案。比喻：培训案例库
+│ │
+│ │ ├ cot/
+│ │ │ └ cot_strategy.py
+│ │ │   ⭐ Chain-of-Thought策略，控制是否启用推理过程。比喻：让员工写解题过程
+│
+│
+├════════════════【⑤ 记忆系统】════════════════
+│
+│ ├ memory/
+│ │ └ conversation_memory.py
+│ │
+│ │   ⭐ 保存聊天历史
+│ │   ⭐ 提供上下文给 LLM
+│
+│
+├════════════════【⑥ RAG 知识检索系统】════════════════
+│
+│ ├ rag/
+│ │
+│ │ ├ document_loader.py
+│ │ │   ⭐ 读文档。读取企业文档
+│ │
+│ │ ├ text_splitter.py
+│ │ │   ⭐ 拆小块。文本切分
+│ │
+│ │ ├ query_rewrite.py
+│ │ │   ⭐ 优化用户问题。查询重写优化检索效果
+│ │
+│ │ ├ reranker.py
+│ │ │   ⭐ 把最相关知识排最前。结果重排序
+│ │
+│ │ ├ vector_store.py
+│ │ │   ⭐ 向量库统一接口。向量库接口抽象
+│ │
+│ │ ├ vector_store_faiss.py
+│ │ │   ⭐ FAISS实现
+│ │
+│ │ └ local_rag.py
+│ │     ⭐ RAG总调度。RAG总流程封装
+│
+│
+├════════════════【⑦ Agent Planning 系统】════════════════
+│
+│ ├ planning/
+│ │
+│ │ ├ task_planner.py
+│ │ │   ⭐ 生成任务执行计划。LLM生成执行计划
+│ │
+│ │ ├ plan_parser.py
+│ │ │   ⭐ 解析计划JSON
+│ │
+│ │ └ plan_executor.py
+│ │       ⭐ 按步骤执行任务。执行多步骤任务
+│
+│
+├════════════════【⑧ Tool 调用系统】════════════════
+│
+│ ├ tools/
+│ │
+│ │ ├ base_tool.py
+│ │ │   ⭐ 工具基类。Tool抽象基类
+│ │
+│ │ ├ tool_registry.py
+│ │ │   ⭐ 注册所有工具。Tool注册中心
+│ │
+│ │ ├ tool_manager.py
+│ │ │   ⭐ 工具调度中心。Tool调度入口
+│ │
+│ │ ├ tool_executor.py
+│ │ │   ⭐ 工具执行器。Tool执行控制
+│ │
+│ │ ├ calculator.py
+│ │ │   ⭐ 具体业务工具。示例工具：计算器
+│ │
+│ │ ├ query_order_tool.py
+│ │ │   ⭐ 具体业务工具。示例工具：订单查询
+│ │
+│ │ └ web_search.py
+│ │     ⭐ 具体业务工具。示例工具：搜索
+│
+│
+├════════════════【⑨ 安全系统】════════════════
+│
+│ ├ safety/
+│ │
+│ │ ├ input_guardrail.py
+│ │ │   ⭐ 过滤危险输入。输入安全检测
+│ │
+│ │ └ output_guardrail.py
+│ │     ⭐ 过滤危险输出。输出安全检测
+│
+│
+├════════════════【⑩ 资源层】════════════════
+│
+├ data/
+│ └ docs/
+│   └ *.txt
+│   ⭐ 企业知识文档
+│
+├ templates/
+│ └ *.html
+│   ⭐ Web页面模板
+│
+├ models/
+│   ⭐ 预留模型目录（当前未使用）
+│
+├ api/
+│   ⭐ 未来 API 服务层
+│
+├ web/
+│   ⭐ 未来前端层
+│
+└═══════════════════════════════════════

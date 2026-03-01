@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate AI Agent - 企业级智能助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2.8em;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.3em;
+            font-weight: 400;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 25px;
+        }
+
+        .chat-section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header .system-info {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        #chat {
+            flex: 1;
+            height: 550px;
+            overflow-y: auto;
+            padding: 25px;
+            background: #fafafa;
+        }
+
+        .msg {
+            padding: 14px 18px;
+            margin: 10px 0;
+            border-radius: 20px;
+            max-width: 85%;
+            animation: fadeIn 0.4s ease;
+            position: relative;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .user {
+            background: #d1e7dd;
+            text-align: right;
+            margin-left: auto;
+            border-bottom-right-radius: 6px;
+        }
+
+        .agent {
+            background: #f8d7da;
+            text-align: left;
+            margin-right: auto;
+            border-bottom-left-radius: 6px;
+        }
+
+        .system-message {
+            background: #e3f2fd;
+            text-align: center;
+            max-width: 90%;
+            margin: 15px auto;
+            font-size: 0.9em;
+            color: #1976d2;
+            font-style: italic;
+        }
+
+        .rag-info {
+            background: #fff3e0;
+            text-align: left;
+            max-width: 90%;
+            margin: 10px auto;
+            font-size: 0.9em;
+            color: #e65100;
+            padding: 12px;
+            border-radius: 10px;
+            border-left: 4px solid #ff9800;
+        }
+
+        .rag-info h4 {
+            margin-bottom: 8px;
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        .rag-info ul {
+            list-style-type: disc;
+            padding-left: 20px;
+        }
+
+        .rag-info li {
+            margin: 4px 0;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #eee;
+            gap: 12px;
+        }
+
+        #question {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #ddd;
+            border-radius: 28px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        #question:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 28px;
+            padding: 0 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #2980b9, #1f618d);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+        }
+
+        button:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .status-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 22px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .status-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .status-card h3 {
+            color: #2c3e50;
+            margin-bottom: 18px;
+            font-size: 1.15em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            align-items: center;
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-item .status-label {
+            font-size: 0.95em;
+            color: #555;
+        }
+
+        .status-value {
+            font-weight: 600;
+            font-size: 0.95em;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        .status-value.connected {
+            color: #27ae60;
+            background: rgba(39, 174, 96, 0.1);
+        }
+
+        .status-value.disconnected {
+            color: #e74c3c;
+            background: rgba(231, 76, 60, 0.1);
+        }
+
+        .status-value.processing {
+            color: #f39c12;
+            background: rgba(243, 156, 18, 0.1);
+        }
+
+        .status-value.ready {
+            color: #3498db;
+            background: rgba(52, 152, 219, 0.1);
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .action-button {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            margin: 0;
+            text-align: center;
+        }
+
+        .action-button:hover {
+            background: linear-gradient(135deg, #8e44ad, #7d3c98);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(155, 89, 182, 0.3);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin: 12px 0;
+            font-size: 14px;
+            border-left: 4px solid #c62828;
+        }
+
+        .system-flow {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+
+        .system-flow h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .flow-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 0;
+            font-size: 0.85em;
+        }
+
+        .flow-step .step-number {
+            background: #3498db;
+            color: white;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .flow-step .step-name {
+            color: #555;
+        }
+
+        .flow-step.active .step-number {
+            background: #27ae60;
+        }
+
+        .flow-step.active .step-name {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                order: -1;
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .status-card {
+                flex: 1;
+                min-width: 250px;
+            }
+
+            #chat {
+                height: 450px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                gap: 20px;
+            }
+
+            .sidebar {
+                flex-direction: column;
+            }
+
+            #chat {
+                height: 400px;
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2.2em;
+            }
+
+            .subtitle {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Ultimate AI Agent</h1>
+            <p class="subtitle">企业级智能助手 - 基于本地Qwen2-1.5B-Instruct和Milvus向量存储</p>
+        </header>
+
+        <div class="main-content">
+            <div class="chat-section">
+                <div class="chat-header">
+                    <div>🤖 对话界面</div>
+                    <div class="system-info">
+                        <span id="current-step">系统就绪</span>
+                    </div>
+                </div>
+                <div id="chat"></div>
+                <div class="chat-input">
+                    <input type="text" id="question" placeholder="输入你的问题，例如：'什么是Qwen2？'">
+                    <button onclick="sendQuestion()" id="send-btn">发送</button>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="status-card">
+                    <h3>🔍 系统状态</h3>
+                    <div class="status-item">
+                        <span class="status-label">Milvus连接</span>
+                        <span class="status-value" id="milvus-status">检查中...</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">向量存储</span>
+                        <span class="status-value" id="vector-stats">0 条记录</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">LLM状态</span>
+                        <span class="status-value" id="llm-status">检查中...</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">对话历史</span>
+                        <span class="status-value" id="chat-history">0 条消息</span>
+                    </div>
+                </div>
+
+                <div class="status-card">
+                    <h3>📊 RAG模块</h3>
+                    <div class="status-item">
+                        <span class="status-label">检索状态</span>
+                        <span class="status-value" id="rag-status">就绪</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">最近检索</span>
+                        <span class="status-value" id="rag-results">0 条结果</span>
+                    </div>
+                    <div class="system-flow">
+                        <h4>系统处理流程</h4>
+                        <div class="flow-steps">
+                            <div class="flow-step" id="step-1">
+                                <div class="step-number">1</div>
+                                <div class="step-name">输入安全检查</div>
+                            </div>
+                            <div class="flow-step" id="step-2">
+                                <div class="step-number">2</div>
+                                <div class="step-name">对话记忆调用</div>
+                            </div>
+                            <div class="flow-step" id="step-3">
+                                <div class="step-number">3</div>
+                                <div class="step-name">RAG知识检索</div>
+                            </div>
+                            <div class="flow-step" id="step-4">
+                                <div class="step-number">4</div>
+                                <div class="step-name">Token成本控制</div>
+                            </div>
+                            <div class="flow-step" id="step-5">
+                                <div class="step-number">5</div>
+                                <div class="step-name">Prompt工程</div>
+                            </div>
+                            <div class="flow-step" id="step-6">
+                                <div class="step-number">6</div>
+                                <div class="step-name">LLM推理</div>
+                            </div>
+                            <div class="flow-step" id="step-7">
+                                <div class="step-number">7</div>
+                                <div class="step-name">输出安全检查</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status-card">
+                    <h3>⚙️ 操作</h3>
+                    <div class="action-buttons">
+                        <button class="action-button" onclick="addTestData()">添加测试数据</button>
+                        <button class="action-button" onclick="clearChat()">清空对话</button>
+                        <button class="action-button" onclick="refreshStatus()">刷新状态</button>
+                        <button class="action-button" onclick="testConnection()">测试连接</button>
+                    </div>
+                </div>
+
+                <div class="status-card">
+                    <h3>📁 文档上传</h3>
+                    <div style="margin-bottom: 15px;">
+                        <input type="file" id="file-upload" multiple accept=".txt,.md,.pdf,.docx" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-button" onclick="uploadDocuments()" id="upload-btn">上传并解析</button>
+                    </div>
+                    <div id="upload-status" style="margin-top: 10px; font-size: 0.9em; color: #555;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isLoading = false;
+        let chatHistoryCount = 0;
+
+        async function sendQuestion() {
+            const questionInput = document.getElementById("question");
+            const sendBtn = document.getElementById("send-btn");
+            const question = questionInput.value;
+
+            if (!question || isLoading) return;
+
+            // 添加用户消息
+            appendMessage("user", question);
+            chatHistoryCount++;
+            updateChatHistoryCount();
+            questionInput.value = "";
+            isLoading = true;
+            sendBtn.innerHTML = '<div class="loading"></div>';
+            sendBtn.disabled = true;
+
+            // 更新系统状态
+            updateSystemStatus("处理中...");
+            updateFlowStep(1, true);
+
+            try {
+                // 步骤1: 输入安全检查
+                updateFlowStep(1, true);
+                await delay(300);
+                updateFlowStep(1, false);
+                updateFlowStep(2, true);
+
+                // 步骤2: 对话记忆调用
+                await delay(300);
+                updateFlowStep(2, false);
+                updateFlowStep(3, true);
+
+                // 步骤3: RAG知识检索
+                updateRAGStatus("检索中...");
+                await delay(500);
+
+                // 发送请求到后端
+                const response = await fetch("/ask", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ question })
+                });
+
+                const data = await response.json();
+                updateRAGStatus("完成");
+                updateFlowStep(3, false);
+                updateFlowStep(4, true);
+
+                // 步骤4: Token成本控制
+                await delay(200);
+                updateFlowStep(4, false);
+                updateFlowStep(5, true);
+
+                // 步骤5: Prompt工程
+                await delay(300);
+                updateFlowStep(5, false);
+                updateFlowStep(6, true);
+
+                // 步骤6: LLM推理
+                await delay(800);
+                updateFlowStep(6, false);
+                updateFlowStep(7, true);
+
+                // 步骤7: 输出安全检查
+                await delay(300);
+                updateFlowStep(7, false);
+
+                // 显示回答
+                appendMessage("agent", data.answer || "没有收到回答");
+                chatHistoryCount++;
+                updateChatHistoryCount();
+
+                // 显示RAG检索结果（如果有）
+                if (data.rag_results && data.rag_results.length > 0) {
+                    showRAGResults(data.rag_results);
+                }
+
+            } catch (error) {
+                appendMessage("agent", `错误: ${error.message}`);
+                chatHistoryCount++;
+                updateChatHistoryCount();
+            } finally {
+                isLoading = false;
+                sendBtn.innerHTML = "发送";
+                sendBtn.disabled = false;
+                updateSystemStatus("就绪");
+                resetFlowSteps();
+            }
+        }
+
+        function appendMessage(sender, text) {
+            const chat = document.getElementById("chat");
+            const div = document.createElement("div");
+            div.className = "msg " + sender;
+            div.innerText = text;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function showRAGResults(results) {
+            const chat = document.getElementById("chat");
+            const ragDiv = document.createElement("div");
+            ragDiv.className = "rag-info";
+            
+            let ragContent = '<h4>📚 RAG检索结果</h4><ul>';
+            results.forEach((result, index) => {
+                ragContent += `<li>${result}</li>`;
+            });
+            ragContent += '</ul>';
+            
+            ragDiv.innerHTML = ragContent;
+            chat.appendChild(ragDiv);
+            chat.scrollTop = chat.scrollHeight;
+            
+            // 更新RAG状态
+            document.getElementById("rag-results").textContent = results.length + " 条结果";
+        }
+
+        async function refreshStatus() {
+            try {
+                const response = await fetch("/get_stats");
+                const data = await response.json();
+                if (data.status === "success") {
+                    document.getElementById("vector-stats").textContent = data.stats + " 条记录";
+                    document.getElementById("milvus-status").textContent = "已连接";
+                    document.getElementById("milvus-status").className = "status-value connected";
+                    document.getElementById("llm-status").textContent = "就绪";
+                    document.getElementById("llm-status").className = "status-value ready";
+                    document.getElementById("rag-status").textContent = "就绪";
+                    document.getElementById("rag-status").className = "status-value ready";
+                }
+            } catch (error) {
+                document.getElementById("milvus-status").textContent = "未连接";
+                document.getElementById("milvus-status").className = "status-value disconnected";
+                document.getElementById("llm-status").textContent = "未就绪";
+                document.getElementById("llm-status").className = "status-value disconnected";
+                document.getElementById("rag-status").textContent = "错误";
+                document.getElementById("rag-status").className = "status-value disconnected";
+            }
+        }
+
+        async function addTestData() {
+            try {
+                updateSystemStatus("添加测试数据...");
+                const response = await fetch("/add_text", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        texts: [
+                            "Qwen2是阿里云推出的大语言模型，具有强大的语言理解和生成能力",
+                            "Milvus是一个高性能向量数据库，专为AI应用设计",
+                            "RAG是检索增强生成的缩写，用于提高大模型回答的准确性",
+                            "FAISS是Facebook开发的向量检索库，用于高效相似度搜索",
+                            "SentenceTransformer用于生成句子嵌入向量，是RAG系统的重要组成部分",
+                            "本地LLM指的是在本地服务器上运行的语言模型，如Qwen2-1.5B-Instruct",
+                            "Token是语言模型处理文本的基本单位，成本控制系统用于管理Token使用",
+                            "Prompt工程是设计和优化提示词以获得更好模型输出的过程"
+                        ]
+                    })
+                });
+                const data = await response.json();
+                if (data.status === "success") {
+                    appendMessage("agent", `测试数据添加成功: ${data.message}`);
+                    chatHistoryCount++;
+                    updateChatHistoryCount();
+                    refreshStatus();
+                } else {
+                    appendMessage("agent", `添加失败: ${data.message}`);
+                    chatHistoryCount++;
+                    updateChatHistoryCount();
+                }
+            } catch (error) {
+                appendMessage("agent", `添加测试数据失败: ${error.message}`);
+                chatHistoryCount++;
+                updateChatHistoryCount();
+            } finally {
+                updateSystemStatus("就绪");
+            }
+        }
+
+        function clearChat() {
+            const chat = document.getElementById("chat");
+            chat.innerHTML = "";
+            appendMessage("agent", "对话已清空，开始新的对话吧！");
+            chatHistoryCount = 1;
+            updateChatHistoryCount();
+        }
+
+        async function testConnection() {
+            try {
+                updateSystemStatus("测试连接...");
+                await refreshStatus();
+                appendMessage("agent", "连接测试完成，系统状态已更新");
+                chatHistoryCount++;
+                updateChatHistoryCount();
+            } catch (error) {
+                appendMessage("agent", `连接测试失败: ${error.message}`);
+                chatHistoryCount++;
+                updateChatHistoryCount();
+            } finally {
+                updateSystemStatus("就绪");
+            }
+        }
+
+        function updateSystemStatus(status) {
+            document.getElementById("current-step").textContent = status;
+        }
+
+        function updateRAGStatus(status) {
+            const ragStatus = document.getElementById("rag-status");
+            ragStatus.textContent = status;
+            
+            if (status === "就绪") {
+                ragStatus.className = "status-value ready";
+            } else if (status === "检索中...") {
+                ragStatus.className = "status-value processing";
+            } else if (status === "完成") {
+                ragStatus.className = "status-value connected";
+            } else {
+                ragStatus.className = "status-value disconnected";
+            }
+        }
+
+        function updateFlowStep(stepNumber, active) {
+            const step = document.getElementById(`step-${stepNumber}`);
+            if (active) {
+                step.className = "flow-step active";
+            } else {
+                step.className = "flow-step";
+            }
+        }
+
+        function resetFlowSteps() {
+            for (let i = 1; i <= 7; i++) {
+                document.getElementById(`step-${i}`).className = "flow-step";
+            }
+        }
+
+        function updateChatHistoryCount() {
+            document.getElementById("chat-history").textContent = chatHistoryCount + " 条消息";
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // 上传文档
+        async function uploadDocuments() {
+            const fileInput = document.getElementById("file-upload");
+            const uploadBtn = document.getElementById("upload-btn");
+            const uploadStatus = document.getElementById("upload-status");
+            const files = fileInput.files;
+
+            if (files.length === 0) {
+                uploadStatus.innerHTML = "<span style='color: #e74c3c;'>请选择要上传的文件</span>";
+                return;
+            }
+
+            uploadStatus.innerHTML = "<span style='color: #f39c12;'>正在上传并解析文档...</span>";
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<div class="loading"></div>';
+
+            try {
+                const formData = new FormData();
+                for (let i = 0; i < files.length; i++) {
+                    formData.append('files', files[i]);
+                }
+
+                const response = await fetch("/upload_documents", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (data.status === "success") {
+                    uploadStatus.innerHTML = `<span style='color: #27ae60;'>${data.message}</span>`;
+                    appendMessage("agent", `文档上传成功: ${data.message}`);
+                    chatHistoryCount++;
+                    updateChatHistoryCount();
+                    refreshStatus();
+                } else {
+                    uploadStatus.innerHTML = `<span style='color: #e74c3c;'>上传失败: ${data.message}</span>`;
+                    appendMessage("agent", `文档上传失败: ${data.message}`);
+                    chatHistoryCount++;
+                    updateChatHistoryCount();
+                }
+            } catch (error) {
+                uploadStatus.innerHTML = `<span style='color: #e74c3c;'>上传失败: ${error.message}</span>`;
+                appendMessage("agent", `文档上传失败: ${error.message}`);
+                chatHistoryCount++;
+                updateChatHistoryCount();
+            } finally {
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = "上传并解析";
+            }
+        }
+
+        // 回车键发送消息
+        document.getElementById("question").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                sendQuestion();
+            }
+        });
+
+        // 页面加载时的初始化
+        window.onload = function() {
+            refreshStatus();
+            appendMessage("agent", "您好！我是Ultimate AI Agent，基于本地Qwen2-1.5B-Instruct模型。我可以回答您的问题，并使用Milvus向量存储来增强我的回答。请输入您的问题开始对话。");
+            chatHistoryCount++;
+            updateChatHistoryCount();
+        };
+    </script>
+</body>
+</html>
